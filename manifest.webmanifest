@@ -1,0 +1,17 @@
+{
+  "name": "Trazo a escala",
+  "short_name": "Trazo",
+  "description": "Lienzo a escala para rótulos y murales: guías con medida automática, cuadrícula, notas y hojas para imprimir en PDF.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f2ed",
+  "theme_color": "#c8321f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
