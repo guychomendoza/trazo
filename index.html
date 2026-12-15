@@ -105,6 +105,7 @@ nav{display:flex;overflow-x:auto;background:var(--panel);border-top:1px solid va
 .ck{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
 .ck input{width:22px;height:22px;accent-color:var(--acc);flex:none}
 .sheet input[type=range]{width:100%;accent-color:var(--acc);height:36px}
+input[type=color].pk{width:100%}
 input[type=color]{width:56px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:3px}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:1 1 100%}
 .seg label{flex:1;position:relative;cursor:pointer}
@@ -137,6 +138,10 @@ p.hint{font-size:14px;color:var(--mute);margin:6px 0}
   <h3>Opciones</h3>
   <label class="ck"><input type="checkbox" id="pjDist">Mostrar distancias entre guías</label>
   <label class="ck"><input type="checkbox" id="pjSnap">Imán: pegar guías a la cuadrícula y a los bordes</label>
+  <h3>Colores</h3>
+  <div class="row"><label class="fld">Líneas guía<input type="color" id="pkG" class="pk"></label><label class="fld">Números<input type="color" id="pkN" class="pk"></label><label class="fld">Distancias<input type="color" id="pkD" class="pk"></label></div>
+  <div class="acts" style="margin-top:4px"><button class="btn sm pal" data-p="#0a9fd6,#ffffff,#1d1c1a">Cian</button><button class="btn sm pal" data-p="#111111,#ffffff,#111111">Negro</button><button class="btn sm pal" data-p="#d7261e,#ffffff,#d7261e">Rojo</button><button class="btn sm pal" data-p="#d61b8c,#ffffff,#1d1c1a">Magenta</button><button class="btn sm pal" data-p="#f2c200,#111111,#111111">Amarillo</button></div>
+  <p class="hint">Los números van escritos sobre el color de la línea, así que elige un color que contraste. La cuadrícula tiene su propio color en Cuadrícula.</p>
   <div class="acts">
     <button class="btn" id="pjNew">Nuevo proyecto</button>
     <label class="btn file">Abrir proyecto<input type="file" id="fProj" accept=".json,application/json"></label>
@@ -249,7 +254,8 @@ let tool='move',sel=null,section=null,hist=[],fut=[],noteBox={},col={},lastOut=n
 const uid=()=>Math.random().toString(36).slice(2,9);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const grid0=()=>({on:false,cols:10,rows:10,sq:false,color:'#e0301e',lab:true});
-const blank=(W,H)=>({name:'Proyecto nuevo',W,H,unit:'cm',guides:[],notes:[],grid:grid0(),img:null,dist:true,snap:true});
+const pal0=()=>({guide:'#0a9fd6',num:'#ffffff',dist:'#1d1c1a'});
+const blank=(W,H)=>({name:'Proyecto nuevo',W,H,unit:'cm',guides:[],notes:[],grid:grid0(),pal:pal0(),img:null,dist:true,snap:true});
 const K=()=>S.unit==='m'?100:1;
 const num=v=>{const t=v.toFixed(S.unit==='m'?3:1);return t.includes('.')?t.replace(/\.?0+$/,''):t};
 const fmt=cm=>num(cm/K());
@@ -293,9 +299,10 @@ function render(c,o){
   const g=S.grid,gx=g.on?gridX():[],gy=g.on?gridY():[];
   if(g.on){c.strokeStyle=g.color;c.globalAlpha=.8;c.lineWidth=lw*.8;c.beginPath();for(const x of gx){c.moveTo(X(x),T);c.lineTo(X(x),B)}for(const y of gy){c.moveTo(L,Y(y));c.lineTo(R,Y(y))}c.stroke();c.globalAlpha=1}
   const isSel=d=>o.screen&&sel&&sel.id===d.id;
-  for(const d of S.guides){c.strokeStyle=isSel(d)?ACC:GUIDE;c.lineWidth=lw*(isSel(d)?2.4:1.2);c.beginPath();if(d.o==='v'){c.moveTo(X(d.p),T);c.lineTo(X(d.p),B)}else{c.moveTo(L,Y(d.p));c.lineTo(R,Y(d.p))}c.stroke()}
+  const P=S.pal||pal0();
+  for(const d of S.guides){c.strokeStyle=isSel(d)?ACC:P.guide;c.lineWidth=lw*(isSel(d)?2.4:1.2);c.beginPath();if(d.o==='v'){c.moveTo(X(d.p),T);c.lineTo(X(d.p),B)}else{c.moveTo(L,Y(d.p));c.lineTo(R,Y(d.p))}c.stroke()}
   if(o.screen&&S.img&&!S.img.lock){c.setLineDash([6,4]);c.strokeStyle=ACC;c.lineWidth=1;c.strokeRect(X(S.img.x),Y(S.img.y),S.img.w*s,S.img.h*s);c.setLineDash([])}
-  const gst={bg:GUIDE,fg:'#fff',b:1},sst={bg:ACC,fg:'#fff',b:1},grs={bg:'rgba(255,255,255,.9)',fg:g.color,bd:g.color},dst={bg:'rgba(255,255,255,.93)',fg:'#1d1c1a',bd:GUIDE};
+  const gst={bg:P.guide,fg:P.num,b:1},sst={bg:ACC,fg:'#fff',b:1},grs={bg:'rgba(255,255,255,.9)',fg:g.color,bd:g.color},dst={bg:'rgba(255,255,255,.93)',fg:P.dist,bd:P.dist};
   const inX=p=>p>=a.x-1e-6&&p<=a.x+a.w+1e-6,inY=p=>p>=a.y-1e-6&&p<=a.y+a.h+1e-6;
   const vs=S.guides.filter(d=>d.o==='v').sort((p,q)=>p.p-q.p),hs=S.guides.filter(d=>d.o==='h').sort((p,q)=>p.p-q.p);
   const top=vs.filter(d=>inX(d.p)).map(d=>({pos:X(d.p),t:fmt(d.p),st:isSel(d)?sst:gst,max:5}));
@@ -440,7 +447,7 @@ $('#undo').onclick=undo;$('#redo').onclick=redo;$('#fitb').onclick=fit;
 $('#addV').onclick=()=>{setTool('move');addGuideCenter('v')};$('#addH').onclick=()=>{setTool('move');addGuideCenter('h')};
 
 // Proyecto
-fill.pProj=()=>{$('#pjName').value=S.name;$('#pjUnit').value=S.unit;$('#pjW').value=fmt(S.W);$('#pjH').value=fmt(S.H);$('#pjDist').checked=S.dist;$('#pjSnap').checked=S.snap};
+fill.pProj=()=>{$('#pjName').value=S.name;$('#pjUnit').value=S.unit;$('#pjW').value=fmt(S.W);$('#pjH').value=fmt(S.H);$('#pjDist').checked=S.dist;$('#pjSnap').checked=S.snap;$('#pkG').value=S.pal.guide;$('#pkN').value=S.pal.num;$('#pkD').value=S.pal.dist};
 $('#pjName').oninput=e=>{S.name=e.target.value;updSel()};$('#pjName').onchange=()=>commit();
 $('#pjUnit').onchange=e=>{S.unit=e.target.value;commit();fill.pProj();updSel();req()};
 $('#pjW').oninput=()=>{if($('#pjLock').checked){const v=parseFloat($('#pjW').value);if(v>0)$('#pjH').value=num(v*S.H/S.W)}};
@@ -451,6 +458,8 @@ $('#pjApply').onclick=()=>{const W=parseFloat($('#pjW').value)*K(),H=parseFloat(
   delete S.sample;commit();fit();updSel();closeSheets();toast(`Lienzo: ${fmt(S.W)} × ${fmt(S.H)} ${S.unit}`)};
 $('#pjDist').onchange=e=>{S.dist=e.target.checked;commit();req()};$('#pjSnap').onchange=e=>{S.snap=e.target.checked;commit()};
 $('#pjNew').onclick=()=>openSheet('pNew');
+[['pkG','guide'],['pkN','num'],['pkD','dist']].forEach(([id,k])=>{const el=$('#'+id);el.oninput=()=>{S.pal[k]=el.value;req()};el.onchange=()=>{S.pal[k]=el.value;commit();req()}});
+$$('.pal').forEach(b=>b.onclick=()=>{const[g,n,d]=b.dataset.p.split(',');S.pal={guide:g,num:n,dist:d};commit();fill.pProj();req()});
 const safe=n=>(n||'proyecto').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'proyecto';
 const mime=n=>n.endsWith('.pdf')?'application/pdf':n.endsWith('.png')?'image/png':'application/json';
 // Plain browser download; works offline and inside the installed app.
@@ -460,7 +469,7 @@ function canShareFile(n){try{return!!(navigator.canShare&&navigator.canShare({fi
 async function shareFile(filename,data){try{await navigator.share({files:[new File([data],filename,{type:mime(filename)})],title:filename})}catch(e){if(!e||e.name!=='AbortError')toast('No se pudo compartir; usa Descargar')}}
 $('#pjSave').onclick=()=>saveFile(safe(S.name)+'.json',JSON.stringify({app:'trazo-escala',v:1,S,src:imgSrc}));
 $('#fProj').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d.S||!(d.S.W>0&&d.S.H>0))throw 0;
-  S=Object.assign(blank(1,1),d.S);S.grid=Object.assign(grid0(),d.S.grid||{});setImage(d.src||null);hist=[];fut=[];sel=null;section=null;commit();fit();updSel();closeSheets();toast('Proyecto abierto')}).catch(()=>toast('Ese archivo no es un proyecto válido'))};
+  S=Object.assign(blank(1,1),d.S);S.grid=Object.assign(grid0(),d.S.grid||{});S.pal=Object.assign(pal0(),d.S.pal||{});setImage(d.src||null);hist=[];fut=[];sel=null;section=null;commit();fit();updSel();closeSheets();toast('Proyecto abierto')}).catch(()=>toast('Ese archivo no es un proyecto válido'))};
 
 // Nuevo
 fill.pNew=()=>{$('#nwKeepL').hidden=!imgEl};
@@ -468,7 +477,7 @@ $('#nwGo').onclick=()=>{const kind=document.querySelector('input[name=nk]:checke
   if(kind==='m'){W=parseFloat($('#nwW').value)*kk;H=parseFloat($('#nwH').value)*kk}else{W=H=parseFloat($('#nwS').value);N=+$('#nwD').value}
   if(!(W>0&&H>0)){toast('Revisa las medidas');return}
   const keep=imgEl&&$('#nwKeep').checked&&S.img,op=S.img?S.img.op:.8,ar=S.img?S.img.ar:1;
-  S=blank(W,H);S.unit=kind==='m'?u:'cm';if(N){S.grid.on=true;S.grid.cols=S.grid.rows=N;S.name='Cuadrícula provisional'}
+  const keepPal=S.pal;S=blank(W,H);if(keepPal)S.pal=Object.assign(pal0(),keepPal);S.unit=kind==='m'?u:'cm';if(N){S.grid.on=true;S.grid.cols=S.grid.rows=N;S.name='Cuadrícula provisional'}
   if(keep){S.img={x:0,y:0,w:W,h:H,op,lock:true,ar};fitImg('contain')}else setImage(null);
   hist=[];fut=[];sel=null;section=null;commit();fit();updSel();closeSheets();toast(N?'Cuadrícula lista. Cuando midas la pared, escálala desde Proyecto':'Lienzo listo')};
 
@@ -617,7 +626,7 @@ const mo=new MutationObserver(req);mo.observe(document.documentElement,{attribut
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',req)}catch(e){}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(req);
 (async()=>{const d=await loadSaved();
-  if(d&&d.S&&d.S.W>0){S=Object.assign(blank(1,1),d.S);S.grid=Object.assign(grid0(),d.S.grid||{});if(d.src)setImage(d.src)}else sample();
+  if(d&&d.S&&d.S.W>0){S=Object.assign(blank(1,1),d.S);S.grid=Object.assign(grid0(),d.S.grid||{});S.pal=Object.assign(pal0(),d.S.pal||{});if(d.src)setImage(d.src)}else sample();
   hist=[];fut=[];commit();updSel();size();pages=await loadPages();updBadge()})();
 // Install prompt (Android / desktop Chrome and Edge), offline cache and durable storage.
 let installEv=null;
