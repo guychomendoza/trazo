@@ -8,7 +8,9 @@ Es una app web instalable (PWA): funciona en el celular y en la compu, se puede 
 
 - Lienzo con medida real (cm o m) o cuadrícula provisional que después se escala a la medida de la pared.
 - Guías horizontales y verticales con medida automática, imán, distancias entre guías.
-- Notas de texto, zoom y desplazamiento (pellizco en el celular).
+- Textos del diseño con medida real (ancho y alto de letra en cm), deformables para alargarlos o ensancharlos; fuentes equivalentes a Arial, Arial Black, Times New Roman, Courier New e Impact, con negrita y cursiva.
+- Colores personalizables para líneas guía, números y distancias.
+- Notas, zoom y desplazamiento (pellizco en el celular).
 - Exportar en PNG o PDF: lienzo completo o una sección ampliada, en carta, oficio, doble carta o A4.
 - Hojas: cada exportación se guarda para ordenarla, girarla y juntarla en un PDF de varias páginas.
 - Compartir directo a WhatsApp desde el celular.
@@ -49,3 +51,4 @@ icons/                 Íconos de la app
 
 - [jsPDF](https://github.com/parallax/jsPDF) — MIT, ver `vendor/jspdf-LICENSE.txt`.
 - [Archivo](https://fonts.google.com/specimen/Archivo) — SIL Open Font License 1.1, ver `fonts/OFL.txt`.
+- Fuentes para los textos, todas SIL Open Font License 1.1 (licencias en `fonts/`): [Arimo](https://fonts.google.com/specimen/Arimo) (en lugar de Arial), [Tinos](https://fonts.google.com/specimen/Tinos) (Times New Roman), [Cousine](https://fonts.google.com/specimen/Cousine) (Courier New), [Archivo Black](https://fonts.google.com/specimen/Archivo+Black) (Arial Black) y [Anton](https://fonts.google.com/specimen/Anton) (Impact).

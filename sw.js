@@ -1,6 +1,6 @@
 // Offline cache for Trazo a escala.
 // Bump VERSION on every release so phones pick up the new files.
-const VERSION = 'trazo-v2';
+const VERSION = 'trazo-v3';
 const SHELL = [
   './',
   'index.html',
@@ -11,6 +11,20 @@ const SHELL = [
   'fonts/archivo-latin-600-normal.woff2',
   'fonts/archivo-latin-700-normal.woff2',
   'fonts/archivo-latin-800-normal.woff2',
+  'fonts/arimo-latin-400-normal.woff2',
+  'fonts/arimo-latin-400-italic.woff2',
+  'fonts/arimo-latin-700-normal.woff2',
+  'fonts/arimo-latin-700-italic.woff2',
+  'fonts/tinos-latin-400-normal.woff2',
+  'fonts/tinos-latin-400-italic.woff2',
+  'fonts/tinos-latin-700-normal.woff2',
+  'fonts/tinos-latin-700-italic.woff2',
+  'fonts/cousine-latin-400-normal.woff2',
+  'fonts/cousine-latin-400-italic.woff2',
+  'fonts/cousine-latin-700-normal.woff2',
+  'fonts/cousine-latin-700-italic.woff2',
+  'fonts/archivo-black-latin-400-normal.woff2',
+  'fonts/anton-latin-400-normal.woff2',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
