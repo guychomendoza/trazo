@@ -8,6 +8,7 @@ Es una app web instalable (PWA): funciona en el celular y en la compu, se puede 
 
 - Lienzo con medida real (cm o m) o cuadrícula provisional que después se escala a la medida de la pared.
 - Guías horizontales y verticales con medida automática, imán, distancias entre guías.
+- Imagen deformable (ancho y alto libres, o estirada a todo el lienzo).
 - Textos del diseño con medida real (ancho y alto de letra en cm), deformables para alargarlos o ensancharlos; fuentes equivalentes a Arial, Arial Black, Times New Roman, Courier New e Impact, con negrita y cursiva.
 - Colores personalizables para líneas guía, números y distancias.
 - Notas, zoom y desplazamiento (pellizco en el celular).

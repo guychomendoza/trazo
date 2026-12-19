@@ -148,7 +148,7 @@ p.hint{font-size:14px;color:var(--mute);margin:6px 0}
   <h3>Medida del lienzo</h3>
   <div class="row"><label class="fld">Ancho<input type="number" id="pjW" inputmode="decimal" min="0" step="any"></label>
     <label class="fld">Alto<input type="number" id="pjH" inputmode="decimal" min="0" step="any"></label></div>
-  <label class="ck"><input type="checkbox" id="pjLock" checked>Escalar todo junto (guías, notas, imagen y cuadrícula)</label>
+  <label class="ck"><input type="checkbox" id="pjLock" checked>Escalar todo junto (guías, notas, textos, imagen y cuadrícula)</label>
   <p class="hint">¿Trabajaste en cuadrícula provisional? Mide la pared, escribe solo el ancho real (o el alto) y aplica: todas las medidas se recalculan solas.</p>
   <button class="btn pri" id="pjApply" style="width:100%">Aplicar medida</button>
   <h3>Opciones</h3>
@@ -204,7 +204,12 @@ p.hint{font-size:14px;color:var(--mute);margin:6px 0}
     <label class="fld" style="margin-top:12px">Opacidad <span id="imOpV"></span><input type="range" id="imOp" min="10" max="100"></label>
     <label class="fld">Tamaño <span id="imSzV"></span><input type="range" id="imSz" min="10" max="400"></label>
     <div class="acts" style="margin-top:4px"><button class="btn sm" id="imFit">Ajustar al lienzo</button><button class="btn sm" id="imCover">Llenar el lienzo</button><button class="btn sm" id="imCenter">Centrar</button></div>
-    <label class="ck"><input type="checkbox" id="imMove">Mover la imagen con el dedo o el ratón</label>
+    <h3>Tamaño en la pared</h3>
+    <div class="row"><label class="fld">Ancho (<span class="imU"></span>)<input type="number" id="imW" inputmode="decimal" step="any"></label><label class="fld">Alto (<span class="imU"></span>)<input type="number" id="imH" inputmode="decimal" step="any"></label></div>
+    <label class="ck"><input type="checkbox" id="imKeep">Mantener proporción (desmarca para alargar o ensanchar)</label>
+    <div class="acts" style="margin-top:4px"><button class="btn sm" id="imOrig">Proporción original</button><button class="btn sm" id="imStretch">Estirar a todo el lienzo</button></div>
+    <label class="ck"><input type="checkbox" id="imMove">Mover y estirar la imagen en el lienzo</label>
+    <p class="hint">Con esa opción activa, arrastra la imagen para moverla. El cuadro de la esquina cambia el tamaño, y los de la derecha y abajo la estiran solo a lo ancho o a lo alto.</p>
     <button class="btn del" id="imDel">Quitar imagen</button>
   </div>
 </section>
@@ -309,6 +314,12 @@ function textSel(c,o,X,Y){if(!o.screen||!sel||sel.k!=='t')return;const T=S.texts
   c.setLineDash([5,4]);c.strokeStyle=ACC;c.lineWidth=1.5;c.strokeRect(x0,y0,w,h);c.setLineDash([]);
   for(const[hx,hy]of[[x0+w+14,y0+h+14],[x0+w+14,y0+h/2],[x0+w/2,y0+h+14]]){c.fillStyle='#fff';c.fillRect(hx-7,hy-7,14,14);c.strokeStyle=ACC;c.lineWidth=2;c.strokeRect(hx-7,hy-7,14,14)}
   const t=`${fmt(T.w)} × ${fmt(T.h)} ${S.unit}`;c.font=`700 12px ${FONT}`;const tw=c.measureText(t).width+12;tagAt(c,t,x0,y0-24>o.oy+o.area.y*o.s?y0-24:y0+h+24,12,{bg:ACC,fg:'#fff'},tw,18)}
+function imgBox(){if(!S.img||S.img.lock||tool!=='move'||!imgEl)return null;return{x0:V.ox+S.img.x*V.s,y0:V.oy+S.img.y*V.s,w:S.img.w*V.s,h:S.img.h*V.s}}
+function imgHandles(c){const b=imgBox();if(!b)return;const{x0,y0,w,h}=b;
+  for(const[hx,hy]of[[x0+w+14,y0+h+14],[x0+w+14,y0+h/2],[x0+w/2,y0+h+14]]){c.fillStyle='#fff';c.fillRect(hx-7,hy-7,14,14);c.strokeStyle=ACC;c.lineWidth=2;c.strokeRect(hx-7,hy-7,14,14)}
+  const t=`Imagen ${fmt(S.img.w)} × ${fmt(S.img.h)} ${S.unit}`;c.font=`700 12px ${FONT}`;const tw=c.measureText(t).width+12;tagAt(c,t,Math.max(RW+4,x0),y0-24>RH+4?y0-24:Math.max(RH+4,y0+6),12,{bg:ACC,fg:'#fff'},tw,18)}
+function imgHandle(x,y,tol){const b=imgBox();if(!b)return null;const{x0,y0,w,h}=b;let best=null,bd=tol;
+  for(const[k,hx,hy]of[['c',x0+w+14,y0+h+14],['r',x0+w+14,y0+h/2],['b',x0+w/2,y0+h+14]]){const d=Math.max(Math.abs(x-hx),Math.abs(y-hy));if(d<=bd){bd=d;best=k}}return best}
 function textHandle(x,y,tol){if(!sel||sel.k!=='t')return null;const T=S.texts.find(d=>d.id===sel.id);if(!T)return null;const x0=V.ox+T.x*V.s,y0=V.oy+T.y*V.s,w=T.w*V.s,h=T.h*V.s;
   let best=null,bd=tol;for(const[k,hx,hy]of[['c',x0+w+14,y0+h+14],['r',x0+w+14,y0+h/2],['b',x0+w/2,y0+h+14]]){const d=Math.max(Math.abs(x-hx),Math.abs(y-hy));if(d<=bd){bd=d;best={T,k}}}return best}
 function hitText(cx,cy){for(let i=S.texts.length-1;i>=0;i--){const T=S.texts[i];if(cx>=T.x&&cx<=T.x+T.w&&cy>=T.y&&cy<=T.y+T.h)return T}return null}
@@ -392,6 +403,7 @@ function draw(){
   const ax=clamp((RW-V.ox)/s,0,S.W),ay=clamp((RH-V.oy)/s,0,S.H),bx=clamp((w-V.ox)/s,0,S.W),by=clamp((h-V.oy)/s,0,S.H);
   noteBox={};
   if(bx>ax&&by>ay)render(c,{s,ox:V.ox,oy:V.oy,area:{x:ax,y:ay,w:bx-ax,h:by-ay},pt:1.3,lw:1,screen:true});
+  imgHandles(c);
   if(!imgEl&&S.W*s>260&&S.H*s>60){c.fillStyle='rgba(29,28,26,.5)';c.font=`500 14px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText('Sin imagen: toca «Imagen» para cargar una',V.ox+S.W*s/2,V.oy+S.H*s/2);c.textAlign='left'}
   if(section&&(tool==='sec'||$('#pExp').classList.contains('on'))){c.setLineDash([8,5]);c.strokeStyle=ACC;c.lineWidth=2;c.strokeRect(V.ox+section.x*s,V.oy+section.y*s,section.w*s,section.h*s);c.setLineDash([]);c.fillStyle='rgba(200,50,31,.08)';c.fillRect(V.ox+section.x*s,V.oy+section.y*s,section.w*s,section.h*s)}
   rulers(w,h);
@@ -445,6 +457,7 @@ cv.addEventListener('pointerdown',e=>{
   if(tool==='note'){const n={id:uid(),x:clamp(cx,0,S.W),y:clamp(cy,0,S.H),t:'Nota',z:12};S.notes.push(n);sel={k:'n',id:n.id};setTool('move');commit();updSel(true);req();return}
   if(tool==='sec'){drag={t:'sec',x0:cx,y0:cy};section=null;return}
   const th=textHandle(x,y,tol+2);if(th){drag={t:'tr',T:th.T,k:th.k,w0:th.T.w,h0:th.T.h};return}
+  const ih=imgHandle(x,y,tol+2);if(ih){drag={t:'ir',k:ih,w0:S.img.w,h0:S.img.h};return}
   const n=hitNote(x,y);if(n){sel={k:'n',id:n.id};drag={t:'n',n,dx:cx-n.x,dy:cy-n.y};updSel();req();return}
   const g=hitGuide(x,y,tol);if(g){sel={k:'g',id:g.id};drag={t:'g',g,dx:(g.o==='v'?cx:cy)-g.p};updSel();req();return}
   const T=hitText(cx,cy);if(T){sel={k:'t',id:T.id};drag={t:'tm',T,dx:cx-T.x,dy:cy-T.y};updSel();req();return}
@@ -463,6 +476,10 @@ cv.addEventListener('pointermove',e=>{
     if(drag.k==='r')T.w=r1(mw);else if(drag.k==='b')T.h=r1(mh);
     else if(T.lock){const fx=mw/drag.w0,fy=mh/drag.h0,f=Math.abs(fx-1)>Math.abs(fy-1)?fx:fy;T.w=r1(drag.w0*f);T.h=r1(drag.h0*f)}else{T.w=r1(mw);T.h=r1(mh)}
     drag.changed=true;barText()}
+  else if(drag.t==='ir'){const I=S.img,o=14/V.s,mw=Math.max(1,cx-o-I.x),mh=Math.max(1,cy-o-I.y),q=v=>Math.round(v*10)/10;
+    if(drag.k==='r')I.w=q(mw);else if(drag.k==='b')I.h=q(mh);
+    else if(I.keep!==false){const fx=mw/drag.w0,fy=mh/drag.h0,f=Math.abs(fx-1)>Math.abs(fy-1)?fx:fy;I.w=q(drag.w0*f);I.h=q(drag.h0*f)}else{I.w=q(mw);I.h=q(mh)}
+    drag.changed=true}
   else if(drag.t==='i'){S.img.x=Math.round((cx-drag.dx)*10)/10;S.img.y=Math.round((cy-drag.dy)*10)/10;drag.changed=true}
   else if(drag.t==='sec'){const x0=clamp(Math.min(drag.x0,cx),0,S.W),x1=clamp(Math.max(drag.x0,cx),0,S.W),y0=clamp(Math.min(drag.y0,cy),0,S.H),y1=clamp(Math.max(drag.y0,cy),0,S.H);section={x:x0,y:y0,w:x1-x0,h:y1-y0}}
   req();
@@ -525,7 +542,7 @@ $('#pjName').oninput=e=>{S.name=e.target.value;updSel()};$('#pjName').onchange=(
 $('#pjUnit').onchange=e=>{S.unit=e.target.value;commit();fill.pProj();updSel();req()};
 $('#pjW').oninput=()=>{if($('#pjLock').checked){const v=parseFloat($('#pjW').value);if(v>0)$('#pjH').value=num(v*S.H/S.W)}};
 $('#pjH').oninput=()=>{if($('#pjLock').checked){const v=parseFloat($('#pjH').value);if(v>0)$('#pjW').value=num(v*S.W/S.H)}};
-function scaleAll(fx,fy){S.W*=fx;S.H*=fy;for(const g of S.guides)g.p*=g.o==='v'?fx:fy;for(const n of S.notes){n.x*=fx;n.y*=fy}if(S.img){S.img.x*=fx;S.img.w*=fx;S.img.y*=fy;S.img.h*=fy}section=null}
+function scaleAll(fx,fy){S.W*=fx;S.H*=fy;for(const g of S.guides)g.p*=g.o==='v'?fx:fy;for(const n of S.notes){n.x*=fx;n.y*=fy}if(S.img){S.img.x*=fx;S.img.w*=fx;S.img.y*=fy;S.img.h*=fy}for(const T of S.texts||[]){T.x*=fx;T.w*=fx;T.y*=fy;T.h*=fy}section=null}
 $('#pjApply').onclick=()=>{const W=parseFloat($('#pjW').value)*K(),H=parseFloat($('#pjH').value)*K();if(!(W>0&&H>0)){toast('Escribe un ancho y un alto mayores a cero');return}
   if($('#pjLock').checked){const f=W/S.W;scaleAll(f,f)}else{S.W=W;S.H=H;S.guides=S.guides.filter(g=>g.p<=(g.o==='v'?W:H));section=null}
   delete S.sample;commit();fit();updSel();closeSheets();toast(`Lienzo: ${fmt(S.W)} × ${fmt(S.H)} ${S.unit}`)};
@@ -557,17 +574,22 @@ $('#nwGo').onclick=()=>{const kind=document.querySelector('input[name=nk]:checke
 // Imagen
 function containW(){const a=S.img.ar;return a>S.H/S.W?S.H/a:S.W}
 function fitImg(mode){const a=S.img.ar,w=mode==='cover'?(a>S.H/S.W?S.W:S.H/a):containW();S.img.w=w;S.img.h=w*a;S.img.x=(S.W-w)/2;S.img.y=(S.H-S.img.h)/2}
-fill.pImg=()=>{const on=!!(S.img&&imgEl);$('#imCtl').hidden=!on;if(!on)return;$('#imOp').value=Math.round(S.img.op*100);$('#imOpV').textContent=Math.round(S.img.op*100)+' %';const z=Math.round(S.img.w/containW()*100);$('#imSz').value=z;$('#imSzV').textContent=z+' %';$('#imMove').checked=!S.img.lock};
+fill.pImg=()=>{const on=!!(S.img&&imgEl);$('#imCtl').hidden=!on;if(!on)return;$('#imOp').value=Math.round(S.img.op*100);$('#imOpV').textContent=Math.round(S.img.op*100)+' %';const z=Math.round(S.img.w/containW()*100);$('#imSz').value=z;$('#imSzV').textContent=z+' %';$('#imMove').checked=!S.img.lock;$('#imW').value=fmt(S.img.w);$('#imH').value=fmt(S.img.h);$('#imKeep').checked=S.img.keep!==false;$$('.imU').forEach(e=>e.textContent=S.unit)};
 $('#fImg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const fr=new FileReader();
   fr.onload=()=>{const im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight,src=fr.result;const M=4096;
     if(Math.max(w,h)>M||f.size>8e6){const k=Math.min(1,M/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);src=c.toDataURL(f.type==='image/png'?'image/png':'image/jpeg',.92);w=c.width;h=c.height}
     setImage(src);S.img={x:0,y:0,w:S.W,h:S.H,op:S.img?S.img.op:.85,lock:true,ar:h/w};fitImg('contain');commit();fill.pImg();req();toast('Imagen cargada y ajustada al lienzo')};
     im.onerror=()=>toast('No se pudo leer esa imagen');im.src=fr.result};fr.readAsDataURL(f)};
 $('#imOp').oninput=e=>{S.img.op=e.target.value/100;$('#imOpV').textContent=e.target.value+' %';req()};$('#imOp').onchange=()=>commit();
-$('#imSz').oninput=e=>{const c={x:S.img.x+S.img.w/2,y:S.img.y+S.img.h/2},w=containW()*e.target.value/100;S.img.w=w;S.img.h=w*S.img.ar;S.img.x=c.x-w/2;S.img.y=c.y-S.img.h/2;$('#imSzV').textContent=e.target.value+' %';req()};$('#imSz').onchange=()=>commit();
+$('#imSz').oninput=e=>{const c={x:S.img.x+S.img.w/2,y:S.img.y+S.img.h/2},w=containW()*e.target.value/100,k=S.img.h/S.img.w;S.img.w=w;S.img.h=w*k;S.img.x=c.x-w/2;S.img.y=c.y-S.img.h/2;$('#imSzV').textContent=e.target.value+' %';req()};$('#imSz').onchange=()=>{commit();fill.pImg()};
 $('#imFit').onclick=()=>{fitImg('contain');commit();fill.pImg();req()};$('#imCover').onclick=()=>{fitImg('cover');commit();fill.pImg();req()};
 $('#imCenter').onclick=()=>{S.img.x=(S.W-S.img.w)/2;S.img.y=(S.H-S.img.h)/2;commit();req()};
-$('#imMove').onchange=e=>{S.img.lock=!e.target.checked;commit();req();if(e.target.checked)toast('Con «Mover» activo, arrastra la imagen')};
+$('#imMove').onchange=e=>{S.img.lock=!e.target.checked;commit();req();if(e.target.checked)toast('Arrastra la imagen, o sus cuadros de la orilla para estirarla')};
+$('#imW').onchange=()=>{const v=parseFloat($('#imW').value)*K();if(S.img&&v>0){if(S.img.keep!==false)S.img.h*=v/S.img.w;S.img.w=v;commit();req()}fill.pImg()};
+$('#imH').onchange=()=>{const v=parseFloat($('#imH').value)*K();if(S.img&&v>0){if(S.img.keep!==false)S.img.w*=v/S.img.h;S.img.h=v;commit();req()}fill.pImg()};
+$('#imKeep').onchange=()=>{if(S.img){S.img.keep=$('#imKeep').checked;commit()}};
+$('#imOrig').onclick=()=>{if(!S.img)return;const c=S.img.x+S.img.w/2;S.img.w=S.img.h/S.img.ar;S.img.x=c-S.img.w/2;commit();req();fill.pImg()};
+$('#imStretch').onclick=()=>{if(!S.img)return;Object.assign(S.img,{x:0,y:0,w:S.W,h:S.H});commit();req();fill.pImg();toast('Imagen estirada al tamaño del lienzo')};
 $('#imDel').onclick=()=>{S.img=null;setImage(null);commit();fill.pImg();req()};
 
 // Cuadrícula
