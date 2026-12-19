@@ -1,6 +1,6 @@
 // Offline cache for Trazo a escala.
 // Bump VERSION on every release so phones pick up the new files.
-const VERSION = 'trazo-v4';
+const VERSION = 'trazo-v5';
 const SHELL = [
   './',
   'index.html',
